@@ -98,6 +98,36 @@ ok(searched.searchTime === 4 && searched.travel === 3 && searched.join === 7 && 
 state = injected([shopper(1, 0, 1), shopper(2, 4, 1)], { share: 0 }); state = drain(state);
 ok(state.baseline.completed[1].start === 8, 'Later arrival observes occupied lane');
 
+// The last three arrivals choose the same empty lane before anyone joins.
+// Baseline joins at 100, 101, 102 and checks out at 104, 109, 115.
+// Four ticks of inspection shift the experiment clock but leave waits at 0, 3, 7.
+const late = injected([shopper(1, 97, 1), shopper(2, 98, 2), shopper(3, 99, 3)],
+  { horizon: 100, share: 100, depth: 4, cost: 1 });
+let closing = M.advanceMany(late, 97); // through tick 96
+const queueTicks = { baseline: 0, experiment: 0 };
+for (let tick = 97; tick <= 119; tick++) {
+  closing = M.advance(closing);
+  ok(closing.tick === tick && M.finished(closing) === (tick === 119), 'Drain both stores through tick ' + tick);
+  for (const [store, delay] of [['baseline', 0], ['experiment', 4]]) {
+    const current = closing[store], label = store + ' at tick ' + tick;
+    const ids = late.shoppers.filter(s => s.arrival <= tick).map(s => s.id);
+    equal(M.shopperRows(current, tick).map(s => s.id), ids, 'Retain exactly the arrived shoppers in ' + label);
+    const departed = [104, 109, 115].filter(t => t + delay <= tick).length;
+    equal(current.completed.map(s => s.id), ids.slice(0, departed), 'FIFO departures in ' + label);
+    ok(M.unfinished(current) === ids.length - departed, 'Unfinished shopper count in ' + label);
+    const means = M.stats(current, 10);
+    ok(means.count === departed, 'Only completed checkouts enter means in ' + label);
+    equal(means.wait, [null, 0, 3 / 2, 10 / 3][departed], 'Mean wait excludes unfinished shoppers in ' + label);
+    // Each shopper still in line after this tick waits one unit before the next tick.
+    for (const lane of M.laneRows(current, tick)) queueTicks[store] += lane.waiting;
+  }
+}
+for (const store of ['baseline', 'experiment']) {
+  ok(queueTicks[store] === 10, 'Ten shopper-ticks spent waiting in ' + store);
+  const means = M.stats(closing[store], 10);
+  close(means.wait * means.count, queueTicks[store], 'Reported wait matches accumulated queue lengths in ' + store);
+}
+
 const choiceState = M.start(params({ depth: 2, share: 100 })), run = choiceState.experiment;
 run.lanes[0].queue = [{ items: 30 }]; run.lanes[1].queue = [{ items: 1 }, { items: 1 }];
 let decision = M.choose(choiceState.params, run, shopper(9, 0, 1), 0);
