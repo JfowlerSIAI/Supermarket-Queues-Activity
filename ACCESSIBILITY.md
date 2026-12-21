@@ -1,9 +1,9 @@
 # Accessibility Conformance Report
 
 **Product:** Supermarket (Friedman Economic Games, Proposal 8), West Texas A&M University, Paul and Virginia Engler College of Business
-**Version:** Experiment lab, commit `54d578f` (the published page matched this commit when tested)
+**Version:** Experiment lab, commit `54d578f` (the published page matched this commit when tested); the 4.1.3 fix was made afterwards and rechecked on 2026-12-21
 **Report date:** 2026-12-20
-**Assessment:** The activity meets every WCAG 2.2 and WCAG 2.1 Level A and AA criterion tested except one: **4.1.3 Status Messages (Level AA)**. Two messages that appear while the student types are not announced: "Unapplied edits…" under the settings form (which also pauses a running comparison), and the shopper inspector's range error. The assessment covers the whole page, including every disclosure, a completed comparison, the twelve-seed trials, the shopper inspector, invalid settings and a guided question. It does not cover the course platform or external hosting.
+**Assessment:** The activity meets every WCAG 2.2 and WCAG 2.1 Level A and AA criterion tested. The one failure found, **4.1.3 Status Messages (Level AA)**, was fixed in PR #6: the "Unapplied edits…" message and the shopper inspector's range error are now announced. The assessment covers the whole page, including every disclosure, a completed comparison, the twelve-seed trials, the shopper inspector, invalid settings and a guided question. It does not cover the course platform or external hosting.
 
 ## Methods and limits
 
@@ -55,7 +55,7 @@ Related criteria share a row when the evidence applies to all of them. Supports 
 | 3.3.4 | Error Prevention | AA | Not Applicable | No legal, financial or stored-data transactions. Edits are staged until Apply. |
 | 4.1.1 | Parsing | A | Supports | No duplicate IDs, including the generated store, decision and table content; every `aria-labelledby`, `aria-describedby`, `aria-controls` and `label for` target exists. Retained for WCAG 2.1 only. |
 | 4.1.2 | Name, Role, Value | A | Supports | Native controls throughout. Scenario and guided-question buttons expose `aria-pressed`; the progress bar is labelled and its label states the count; disclosures use `details` and `summary`. |
-| 4.1.3 | Status Messages | AA | Does Not Support | One polite, atomic status region announces scenario loads, restarts, Step, Run, Pause, completion, invalid settings and downloads; the seed-trial status and the guided-question feedback are status regions too. **Two messages are not announced:** (1) typing in any setting writes "Unapplied edits. Apply and restart, or Restart to discard these edits." under the form, disables Step, Run and Finish, and pauses a running comparison, but `#draft-status` has no live role and nothing else is announced; (2) typing a shopper ID outside the admitted range writes "Choose an admitted shopper from 1 to N." in `#inspector-error`, which describes the field but is not a live region, so a screen reader is not told while the student types. To reproduce: change the Random seed by one digit and inspect `#draft-status`; nothing reaches `#announcement`. Giving both elements `role="status"` (and writing their text only when it changes, so repeated keystrokes do not repeat the message) would fix it. |
+| 4.1.3 | Status Messages | AA | Supports | One polite, atomic status region announces scenario loads, restarts, Step, Run, Pause, completion, invalid settings and downloads; the seed-trial status and the guided-question feedback are status regions too. The first unapplied edit is announced once, including when it pauses a running comparison, and an out-of-range shopper ID is announced when its message appears. Fixed in PR #6 (neither message previously reached a status region); `tests/dom-tests.cjs` checks both. |
 
 ## Additional WCAG 2.2 criteria
 
@@ -70,7 +70,7 @@ Related criteria share a row when the evidence applies to all of them. Supports 
 
 ## ADA Title II
 
-The U.S. Department of Justice's April 2024 Title II rule adopts WCAG 2.1 Level AA as the technical standard for state and local government web content. This activity meets every criterion of that standard tested except 4.1.3 Status Messages, described above.
+The U.S. Department of Justice's April 2024 Title II rule adopts WCAG 2.1 Level AA as the technical standard for state and local government web content. This activity meets every criterion of that standard tested.
 
 ## Other observations
 
