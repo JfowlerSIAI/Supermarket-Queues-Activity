@@ -50,6 +50,7 @@ click('defaults'); edit('arrival','0'); click(d.querySelector('#settings button[
 ok($('comparison-summary').textContent.includes('No shoppers arrived'));
 click('defaults'); click('play'); oneBatch(); click('play'); eq(timers.size,0,'Pause cancels playback');
 click('play'); edit('cost','2'); eq(timers.size,0,'Editing cancels playback'); eq($('finish').disabled,true);
+ok(/unapplied edits/i.test($('announcement').textContent) && $('announcement').textContent.includes('paused'),'Editing announces the paused run and unapplied edits');
 click('restart'); click('play'); Object.defineProperty(d,'hidden',{configurable:true,value:true}); d.dispatchEvent(new w.Event('visibilitychange'));
 eq(timers.size,0,'Hiding pauses playback'); Object.defineProperty(d,'hidden',{configurable:true,value:false});
 if(lab) {
@@ -59,6 +60,7 @@ if(lab) {
   click('export-comparison'); eq(downloads.at(-1),'supermarket-paired-20261002.csv'); flush();
   edit('inspect-shopper','1'); ok($('decisions').textContent.includes('shopper #1')); ok($('decisions').textContent.includes('Total exit:'));
   edit('inspect-shopper','999'); eq($('inspect-shopper').getAttribute('aria-invalid'),'true');
+  eq($('announcement').textContent,'Choose an admitted shopper from 1 to 101.','An out-of-range shopper ID is announced');
   click('latest-shopper'); eq($('inspect-shopper').hasAttribute('aria-invalid'),false);
   const mainStatus=$('run-status').textContent;
   click('repeat-start'); eq(d.activeElement.id,'repeat-stop'); eq($('export-trials').disabled,true);
