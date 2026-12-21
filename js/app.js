@@ -69,7 +69,10 @@
     promptId = null; $('answer-fieldset').hidden = true; $('answers').replaceChildren(); $('prompt-question').textContent = ''; clearSuccess();
   }
   function markDirty() {
+    var wasDirty = dirty, wasRunning = mode !== null;
     pause(); clearTrials(); dirty = true; clearSuccess(); $('draft-status').textContent = 'Unapplied edits. Apply and restart, or Restart to discard these edits.'; controls();
+    // Announce once when edits start, not on every keystroke.
+    if (!wasDirty) announce((wasRunning ? 'Run paused for unapplied edits.' : 'Unapplied edits.') + ' Apply and restart, or Restart to discard these edits.');
     $('run-status').textContent = 'Paused for unapplied settings; the current comparison is retained.';
     $('scenario-description').textContent = 'Edits are staged. Apply them to start a new paired comparison.';
   }
@@ -141,7 +144,10 @@
   $('inspect-shopper').addEventListener('input', function () {
     var id = Number(this.value), count = state.baseline.admitted;
     if (!Number.isInteger(id) || id < 1 || id > count) {
-      this.setAttribute('aria-invalid', 'true'); $('inspector-error').textContent = 'Choose an admitted shopper from 1 to ' + count + '.'; return;
+      var message = 'Choose an admitted shopper from 1 to ' + count + '.';
+      this.setAttribute('aria-invalid', 'true');
+      if ($('inspector-error').textContent !== message) { $('inspector-error').textContent = message; announce(message); }
+      return;
     }
     selectShopper(id);
   });
